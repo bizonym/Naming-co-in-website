@@ -191,7 +191,7 @@ export function Footer() {
     </footer>
   );
 }
-export function ArticleCard({ item }) {
+export function ArticleCard({ item, eager = false }) {
   return (
     <a
       className="guide-card"
@@ -204,7 +204,7 @@ export function ArticleCard({ item }) {
           alt={item.alt}
           width="400"
           height="400"
-          loading="lazy"
+          loading={eager ? undefined : "lazy"}
         />
       </div>
       <div>
@@ -233,10 +233,11 @@ export function ControlPair({ label }) {
     </div>
   );
 }
-export function Work({ items }) {
+// `eager` = how many leading cards sit above the fold and should load immediately.
+export function Work({ items, eager = 0 }) {
   return (
     <div className="works">
-      {items.map((item) => (
+      {items.map((item, i) => (
         <div key={item.name} data-group={item.category}>
           <a className="work-card" href={`/portfolio/${item.slug}/`}>
             <span className="work-art">
@@ -244,7 +245,7 @@ export function Work({ items }) {
                 height="700"
                 width="700"
                 src={item.image}
-                loading="lazy"
+                loading={i < eager ? undefined : "lazy"}
                 alt=""
               />
             </span>

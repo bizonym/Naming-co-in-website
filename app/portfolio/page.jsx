@@ -24,7 +24,7 @@ export default function Portfolio() {
           how its name came together.
         </p>
         <Filters items={projects} noun="projects" />
-        <Work items={projects} />
+        <Work items={projects} eager={3} />
       </div>
       <EndCTA />
     </main>

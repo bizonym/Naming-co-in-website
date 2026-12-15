@@ -26,8 +26,8 @@ export default function Library() {
         </p>
         <Filters items={guides} noun="articles" />
         <div className="guides">
-          {guides.map((a) => (
-            <ArticleCard key={a.slug} item={a} />
+          {guides.map((a, i) => (
+            <ArticleCard key={a.slug} item={a} eager={i < 3} />
           ))}
         </div>
       </div>

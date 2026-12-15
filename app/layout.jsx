@@ -1,5 +1,6 @@
 import "./globals.css";
 import Script from "next/script";
+import { preload } from "react-dom";
 import { Header, Footer } from "../components/core";
 import { site } from "../content/site";
 export const metadata = {
@@ -13,17 +14,14 @@ export const metadata = {
   },
 };
 export default function RootLayout({ children }) {
+  // React emits this once; a hand-written <link> in <head> was being output twice.
+  preload("/fonts/dm-sans.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
   return (
     <html lang="en-IN">
-      <head>
-        <link
-          rel="preload"
-          as="font"
-          href="/fonts/dm-sans.woff2"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-      </head>
       <body>
         <a className="skip" href="#main">
           Skip to content
