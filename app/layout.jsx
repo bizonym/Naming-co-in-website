@@ -1,7 +1,7 @@
 import "./globals.css";
 import Script from "next/script";
 import { preload } from "react-dom";
-import { Header, Footer } from "../components/core";
+import { Header, Footer, WhatsAppButton } from "../components/core";
 import { site } from "../content/site";
 export const metadata = {
   metadataBase: new URL(site.url),
@@ -29,6 +29,7 @@ export default function RootLayout({ children }) {
         <Header />
         {children}
         <Footer />
+        <WhatsAppButton />
         {/* Shown by site.js until the visitor chooses; Google Analytics loads only after "Allow". */}
         <div
           id="consent"

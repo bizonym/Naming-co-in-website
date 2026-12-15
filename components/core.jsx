@@ -194,6 +194,31 @@ export function Footer() {
     </footer>
   );
 }
+// Floating WhatsApp button (same icon and behaviour as the Bizonym website).
+// site.whatsapp already carries the pre-filled default message.
+export function WhatsAppButton() {
+  return (
+    <a
+      className="whatsapp-float"
+      href={site.whatsapp}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={"Chat with Naming.co.in on WhatsApp at " + site.phone}
+      title="Chat on WhatsApp"
+    >
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true" fill="currentColor">
+        <path
+          fillRule="evenodd"
+          d="M16.1 1.35a14.42 14.42 0 0 0-12.5 21.6l-2.06 7.65 7.83-2.05A14.43 14.43 0 1 0 16.1 1.35Zm0 2.58a11.86 11.86 0 1 1-6.03 22.08l-.46-.26-4.46 1.17 1.2-4.32-.29-.48A11.86 11.86 0 0 1 16.1 3.93Z"
+        />
+        <path
+          d="M12.2 9.12c-.24-.55-.5-.57-.96-.57h-.91c-.33 0-.83.13-1.27.6-.43.49-1.64 1.6-1.64 3.87s1.7 4.46 1.93 4.76c.24.31 3.3 5.02 8 6.87 3.9 1.52 4.63.86 5.5.78.85-.08 2.8-1.14 3.19-2.24.39-1.1.39-2.05.27-2.25-.12-.19-.43-.31-.9-.55-.46-.23-2.75-1.35-3.18-1.5-.43-.16-.74-.23-1.05.23-.31.47-1.2 1.51-1.47 1.82-.27.31-.54.36-1.01.12-.47-.23-1.97-.73-3.75-2.32-1.38-1.22-2.32-2.77-2.59-3.24-.28-.46-.03-.71.2-.94.2-.21.46-.54.7-.81.23-.27.31-.47.46-.78.16-.3.08-.58-.04-.81-.11-.24-1.04-2.53-1.48-3.57Z"
+          transform="translate(1.1 1) scale(.89)"
+        />
+      </svg>
+    </a>
+  );
+}
 export function ArticleCard({ item, eager = false }) {
   return (
     <a
