@@ -1,0 +1,36 @@
+name: Naming release validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Release checks
+        run: bash scripts/release-check.sh
+      - name: Redacted secret scan
+        if: always()
+        run: |
+          mkdir -p qa-results
+          set -o pipefail
+          failed=0
+          docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 git /repo --redact=100 --verbose --no-banner 2>&1 | tee qa-results/gitleaks-history.txt || failed=1
+          docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 dir /repo --redact=100 --verbose --no-banner 2>&1 | tee qa-results/gitleaks-tree.txt || failed=1
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: naming-validation-${{ github.sha }}
+          path: qa-results/
+          retention-days: 14

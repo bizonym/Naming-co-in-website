@@ -1,0 +1,10 @@
+
+> naming-co-in@1.0.0 build
+> npm run check:source && next build --webpack && node scripts/finalize.mjs && npm run check
+
+
+> naming-co-in@1.0.0 check:source
+> node scripts/check-source.mjs
+
+PASS: 100 guides, 25 projects, 5 testimonials, 7 services, 20 FAQs, 130 indexed images, related links, article anchors, 6 hostile markup tests, static config.
+sh: 1: next: not found

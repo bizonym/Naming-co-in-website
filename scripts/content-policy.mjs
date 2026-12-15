@@ -1,0 +1,1 @@
+export function validateBody(body){if(typeof body!=='string')throw Error('Invalid body');let pos=0;while((pos=body.indexOf('<',pos))!==-1){const m=body.slice(pos).match(/^<\/?(?:div|section|p|ul|li|table|thead|tbody|tr|th|td|h3|h2(?: id="section-\d+")?)>/);if(!m)throw Error('Unexpected editorial markup at '+pos);pos+=m[0].length;}return body;}

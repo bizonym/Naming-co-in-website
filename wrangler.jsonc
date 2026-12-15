@@ -1,0 +1,7 @@
+{
+  "name": "naming-website",
+  "compatibility_date": "2026-12-15",
+  "assets": { "directory": "./out", "html_handling": "force-trailing-slash", "not_found_handling": "404-page" },
+  "workers_dev": true,
+  "preview_urls": false
+}

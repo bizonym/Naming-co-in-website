@@ -1,0 +1,19 @@
+# File-level changes
+
+- Added: `.github/workflows/validate.yml`
+- Modified: `.gitignore`
+- Modified: `README.md`
+- Modified: `app/naming-insights/[slug]/page.jsx`
+- Modified: `app/page.jsx`
+- Modified: `components/core.jsx`
+- Modified: `package.json`
+- Modified: `public/site.js`
+- Added: `scripts/check-seo.py`
+- Added: `scripts/check-source.mjs`
+- Added: `scripts/content-policy.mjs`
+- Modified: `scripts/finalize.mjs`
+- Added: `scripts/release-browser.mjs`
+- Added: `scripts/release-check.sh`
+- Modified: `scripts/security.mjs`
+- Added: `scripts/test-browser-fixture.py`
+- Added: `wrangler.jsonc`

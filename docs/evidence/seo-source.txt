@@ -1,0 +1,2 @@
+104 CSV rows; 104 unique canonical URLs; 400 guide field comparisons; 0 mismatches.
+[]

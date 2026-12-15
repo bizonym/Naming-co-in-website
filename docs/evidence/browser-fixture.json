@@ -1,0 +1,26 @@
+{
+  "method": "Actual public/site.js executed in Chromium against representative HTML fixture; not full Next export, visual layout, production CSP or real message delivery.",
+  "checks": [
+    [
+      "Menu / Escape",
+      "PASS"
+    ],
+    [
+      "Carousel",
+      "PASS"
+    ],
+    [
+      "Modal / focus restoration",
+      "PASS"
+    ],
+    [
+      "Filter / reset",
+      "PASS"
+    ],
+    [
+      "Form validation / mocked draft",
+      "PASS"
+    ]
+  ],
+  "errors": []
+}
