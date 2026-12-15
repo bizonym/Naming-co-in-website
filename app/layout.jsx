@@ -29,6 +29,29 @@ export default function RootLayout({ children }) {
         <Header />
         {children}
         <Footer />
+        {/* Shown by site.js until the visitor chooses; Google Analytics loads only after "Allow". */}
+        <div
+          id="consent"
+          className="consent"
+          role="region"
+          aria-label="Analytics consent"
+          data-ga={site.gaId}
+          hidden
+        >
+          <p>
+            May we use Google Analytics to understand how visitors use this
+            site? It never receives your enquiry details.{" "}
+            <a href="/#privacy">Learn more</a>
+          </p>
+          <div className="consent-actions">
+            <button type="button" className="btn line" data-consent="denied">
+              No thanks
+            </button>
+            <button type="button" className="btn accent" data-consent="granted">
+              Allow analytics
+            </button>
+          </div>
+        </div>
         <Script src="/site.js" strategy="afterInteractive" />
       </body>
     </html>

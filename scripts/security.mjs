@@ -5,7 +5,12 @@ export const crm = JSON.parse(
 );
 const leadApi = new URL(crm.endpoint).origin;
 const turnstile = "https://challenges.cloudflare.com";
-export const contentPolicy = `default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com ${turnstile}; style-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com ${leadApi}; frame-src ${turnstile}; frame-ancestors 'none'`;
+// Google Analytics 4 (Google's documented GA4 hosts; Google signals and ads are off,
+// so no doubleclick hosts). Scripts only from the exact gtag host; regional collection
+// endpoints (e.g. region1.google-analytics.com) need the host wildcards for beacons.
+const gaScript = "https://www.googletagmanager.com";
+const gaBeacons = "https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com";
+export const contentPolicy = `default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self' ${gaBeacons}; script-src 'self' https://static.cloudflareinsights.com ${turnstile} ${gaScript}; style-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com ${leadApi} ${gaBeacons}; frame-src ${turnstile}; frame-ancestors 'none'`;
 export const responseHeaders = {
   "Content-Security-Policy": contentPolicy,
   "X-Content-Type-Options": "nosniff",

@@ -6,6 +6,80 @@
   const menu = $("#menu-button");
   if (!menu || menu.dataset.ready) return;
   menu.dataset.ready = "yes";
+  // Google Analytics 4: direct gtag.js, loaded only after the visitor allows it.
+  // Pages are full loads (no client-side routing), so the config call sends exactly
+  // one page_view per page. Only the path and utm_* campaign tags are reported.
+  const consentBox = $("#consent"),
+    GA = consentBox?.dataset.ga,
+    CONSENT = "analytics-consent";
+  const saved = () => { try { return localStorage.getItem(CONSENT); } catch { return null; } };
+  let analyticsOn = false;
+  function startAnalytics() {
+    if (analyticsOn || !GA) return;
+    analyticsOn = true;
+    window["ga-disable-" + GA] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    const campaign = new URLSearchParams(
+      [...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_")),
+    ).toString();
+    gtag("consent", "default", {
+      analytics_storage: "granted", ad_storage: "denied",
+      ad_user_data: "denied", ad_personalization: "denied",
+    });
+    gtag("js", new Date());
+    gtag("config", GA, {
+      page_location: location.origin + location.pathname + (campaign ? "?" + campaign : ""),
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    const load = () => {
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA);
+      document.head.append(s);
+    };
+    // Keep Google's script off the critical path.
+    document.readyState === "complete" ? load() : addEventListener("load", load, { once: true });
+  }
+  function stopAnalytics() {
+    if (!analyticsOn) return;
+    gtag("consent", "update", { analytics_storage: "denied" });
+    window["ga-disable-" + GA] = true;
+    analyticsOn = false;
+    const base = location.hostname.replace(/^www\./, "");
+    for (const c of document.cookie.split(";")) {
+      const name = c.split("=")[0].trim();
+      if (/^_ga(_|$)/.test(name))
+        for (const domain of ["", ";domain=" + location.hostname, ";domain=." + base])
+          document.cookie = name + "=;Max-Age=0;path=/" + domain;
+    }
+  }
+  // Report a lead to GA (event name only, never form contents).
+  const trackLead = (service) => {
+    if (analyticsOn)
+      gtag("event", "generate_lead", { form_id: "contact", lead_source: "website_form", service: service || "not_selected" });
+  };
+  if (consentBox && GA) {
+    const choose = (choice) => {
+      try { localStorage.setItem(CONSENT, choice); } catch {}
+      consentBox.hidden = true;
+      choice === "granted" ? startAnalytics() : stopAnalytics();
+    };
+    all("[data-consent]", consentBox).forEach((b) =>
+      b.addEventListener("click", () => choose(b.dataset.consent)));
+    all("[data-consent-open]").forEach((b) => {
+      b.hidden = false;
+      b.addEventListener("click", () => {
+        consentBox.hidden = false;
+        $("[data-consent=granted]", consentBox).focus();
+      });
+    });
+    const choice = saved();
+    if (choice === "granted") startAnalytics();
+    // No choice yet: ask, unless the browser signals Global Privacy Control (treated as "no").
+    else if (!choice && !navigator.globalPrivacyControl) consentBox.hidden = false;
+  }
   const expand = (open) => {
     menu.setAttribute("aria-expanded", open);
     $(".header").classList.toggle("expanded", open);
@@ -342,6 +416,8 @@
         show("submitting");
         submission.uncertain = true;
         await post(fields, token);
+        // Only after the CRM confirmed {ok:true}; sends the service key, never personal details.
+        trackLead(fields.service);
         submission = null;
         form.reset();
         show("success");

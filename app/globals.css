@@ -822,6 +822,66 @@ form .line,
 .brief-status .line {
   border-color: #ffffff6b;
 }
+/* Analytics consent banner and footer "Cookie settings" link */
+.consent {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  max-width: 580px;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  padding: 18px 20px;
+  background: var(--char);
+  color: white;
+  border-radius: 18px;
+  box-shadow: 0 18px 40px #0000003d;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.consent p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: #d6d5d1;
+}
+.consent a {
+  color: #ff9a6b;
+  text-decoration: underline;
+}
+.consent-actions {
+  display: flex;
+  gap: 10px;
+}
+.consent .btn {
+  min-height: 44px;
+  padding-inline: 1.2em;
+  font-size: 0.95rem;
+}
+.consent .line {
+  border-color: #ffffff6b;
+  color: white;
+}
+.footer-top nav button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font-size: clamp(0.94rem, 1.12vw, 1.04rem);
+  font-weight: 560;
+  letter-spacing: -0.024em;
+  transition: color 0.22s;
+}
+.footer-top nav button:hover {
+  color: #c83d05;
+}
+#privacy p + p {
+  margin-top: 14px;
+}
 /* Phone: fixed "+" country code beside the number (as on Bizonym) */
 .phone-group {
   font-weight: 550;

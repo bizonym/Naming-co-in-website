@@ -10,6 +10,8 @@ export const site = {
       "Hi, I would like to know more about your brand/business naming service.",
     ),
   location: "Delhi NCR, India",
+  // Google Analytics 4 (direct gtag.js, no Tag Manager). Loads only after consent.
+  gaId: "G-8L9PWV6EW5",
 };
 export const nav = [
   ["About", "/#about"],

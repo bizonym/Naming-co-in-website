@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { crm } from "./security.mjs";
+import { stubGoogle } from "./check-analytics.mjs";
 
 // Exercise the production export without sending an enquiry to the live CRM
 // (ported from the Bizonym website's check).
@@ -33,8 +34,13 @@ export async function checkInquiry(page, base) {
     const status = await response;
     await route.fulfill({ status, json: { ok: status >= 200 && status < 300 } });
   });
+  // Run with analytics allowed, to prove leads are reported without personal details.
+  await stubGoogle(page);
   await page.goto(base + "/");
+  await page.evaluate(() => localStorage.setItem("analytics-consent", "granted"));
+  await page.reload();
   await page.waitForFunction(() => document.querySelector("#brief button[type=submit]")?.disabled === false);
+  const leads = () => page.evaluate(() => (window.dataLayer || []).filter((a) => a[1] === "generate_lead").length);
   const button = page.locator("#brief button[type=submit]");
   const status = page.locator("#brief [role=alert]");
   const panel = page.locator(".brief-status");
@@ -79,11 +85,13 @@ export async function checkInquiry(page, base) {
     respond(http);
     if (http !== 200) {
       await status.getByText(/retry/i).waitFor();
+      assert.equal(await leads(), 0, "generate_lead only after the CRM confirms");
       assert.equal(await field("phoneCountry").inputValue(), "44");
       assert.equal(await field("phoneNumber").inputValue(), "+44 20 12345678");
     }
   }
   await panel.getByText(/Thank you, QA!/).waitFor();
+  assert.equal(await leads(), 1);
   assert.equal(await field("name").inputValue(), "");
   assert.equal(await field("service").inputValue(), "");
   assert.equal(packets.length, 3);
@@ -127,6 +135,12 @@ export async function checkInquiry(page, base) {
   assert.notEqual(packets[3].submissionId, packets[0].submissionId);
   assert.notEqual(packets[4].submissionId, packets[3].submissionId);
   assert.equal(packets[4].fields.brief, "Changed synthetic inquiry");
+  assert.equal(await leads(), 2);
+  // Nothing the visitor typed may appear in anything queued for Google Analytics.
+  const sentToGA = await page.evaluate(() => JSON.stringify((window.dataLayer || []).map((a) => Array.from(a))));
+  for (const pii of ["QA Visitor", "qa@example.invalid", "2012345678", "9876543210", "Synthetic", "synthetic"])
+    assert(!sentToGA.includes(pii), "Personal data reached the analytics queue: " + pii);
+  assert(sentToGA.includes('"generate_lead",{"form_id":"contact","lead_source":"website_form","service":"brand"}'));
   assert(
     (await page.locator('.contact address a[href*="wa.me"]').getAttribute("href")).endsWith(
       "?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20brand%2Fbusiness%20naming%20service.",

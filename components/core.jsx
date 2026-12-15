@@ -177,6 +177,9 @@ export function Footer() {
             <a href="/#faq">FAQs</a>
             <a href="/#privacy">Privacy</a>
             <a href="/#contact">Contact</a>
+            <button type="button" data-consent-open hidden>
+              Cookie settings
+            </button>
           </nav>
         </div>
         <div className="fine">
