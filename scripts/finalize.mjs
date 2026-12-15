@@ -10,6 +10,7 @@ import {
   copyFileSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { join, sep } from "node:path";
 import { responseHeaders, contentPolicy } from "./security.mjs";
 const out = "out",
@@ -21,8 +22,49 @@ const origin = new URL(
 ).origin;
 const sri = (p) =>
   "sha384-" + createHash("sha384").update(readFileSync(p)).digest("base64");
-const scriptHash = sri("out/site.js");
+// Fingerprint the enhancement script so it can be cached for a year like the CSS.
+const script = readFileSync("out/site.js");
+const scriptPath =
+  "/assets/site." +
+  createHash("sha256").update(script).digest("hex").slice(0, 16) +
+  ".js";
+mkdirSync("out/assets", { recursive: true });
+writeFileSync(join(out, scriptPath), script);
+rmSync("out/site.js");
+const scriptHash = sri(join(out, scriptPath));
 const policy = contentPolicy.replace("; frame-ancestors 'none'", "");
+// Sitemap <lastmod>: the last commit date of each page's content source.
+// Omitted when git history is missing or shallow, rather than guessed.
+const changed = new Map();
+try {
+  const git = (...args) =>
+    execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 << 20 });
+  if (git("rev-parse", "--is-shallow-repository").trim() === "false") {
+    let date;
+    for (const line of git("log", "--format=%x00%cs", "--name-only", "--", "app", "content").split("\n")) {
+      if (line.startsWith("\0")) date = line.slice(1);
+      else if (line && !changed.has(line)) changed.set(line, date);
+    }
+  }
+} catch {}
+const sources = (route) => {
+  if (route === "")
+    return ["app/page.jsx", "content/site.js", "content/services.json", "content/faqs.json", "content/reviews.json", "content/projects.json", "content/guides.json"];
+  const [section, slug] = route.split("/");
+  if (section === "naming-insights")
+    return slug
+      ? ["content/articles/" + slug + ".json"]
+      : ["app/naming-insights/page.jsx", "content/guides.json"];
+  if (section === "portfolio")
+    return slug
+      ? ["content/projects.json"]
+      : ["app/portfolio/page.jsx", "content/projects.json"];
+  if (section === "testimonials")
+    return ["app/testimonials/page.jsx", "content/reviews.json"];
+  return [];
+};
+const lastmod = (route) =>
+  sources(route).map((f) => changed.get(f)).filter(Boolean).sort().at(-1);
 const pages = [];
 for (const folder of ["_not-found", "404"])
   rmSync(join(out, folder), { recursive: true, force: true });
@@ -44,12 +86,8 @@ for (const relativePath of readdirSync(out, { recursive: true })) {
       return "";
     })
     // Exported pages run without React, so load the enhancements directly.
-    .replace("</body>", `<script defer src="/site.js" integrity="${scriptHash}"></script></body>`)
+    .replace("</body>", `<script defer src="${scriptPath}" integrity="${scriptHash}"></script></body>`)
     .replace(/<link [^>]*as="script"[^>]*>/g, "")
-    .replace(
-      /<link rel="preload" as="font" href="\/fonts\/dm-sans.woff2"[^>]*>/g,
-      "",
-    )
     .replace(
       /<link rel="stylesheet" href="\/_next\/static\/css\/([a-zA-Z0-9.-]+)"[^>]*>/g,
       (_, file) => {
@@ -79,8 +117,7 @@ for (const relativePath of readdirSync(out, { recursive: true })) {
   )
     throw Error("Review the exported markup: " + file);
   writeFileSync(path, html);
-  if (file !== "404.html")
-    pages.push(origin + "/" + file.replace(/index\.html$/, ""));
+  if (file !== "404.html") pages.push(file.replace(/\/?index\.html$/, ""));
 }
 rmSync("out/_next", { force: true, recursive: true });
 const write = (name, text) => writeFileSync(join(out, name), text);
@@ -89,7 +126,15 @@ write(
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     pages
       .sort()
-      .map((url) => "  <url><loc>" + url + "</loc></url>")
+      .map((route) => {
+        const date = lastmod(route);
+        const loc = origin + "/" + (route ? route + "/" : "");
+        return (
+          "  <url><loc>" + loc + "</loc>" +
+          (date ? "<lastmod>" + date + "</lastmod>" : "") +
+          "</url>"
+        );
+      })
       .join("\n") +
     "\n</urlset>\n",
 );
@@ -102,7 +147,20 @@ write(
   "_headers",
   "/*\n  Cache-Control: no-cache\n" +
     headers.map(([n, v]) => "  " + n + ": " + v).join("\n") +
-    "\n/assets/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n",
+    "\n/assets/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n" +
+    // Images and the font keep stable names, so cache them for days, not forever.
+    [
+      ["/fonts/*", 2592000],
+      ...["/images/*", "/work/*", "/guides/*", "/logo.webp", "/favicon.ico", "/icon.png", "/apple-touch-icon.png"].map((p) => [p, 604800]),
+    ]
+      .map(
+        ([path, age]) =>
+          path +
+          "\n  ! Cache-Control\n  Cache-Control: public, max-age=" +
+          age +
+          ", stale-while-revalidate=86400\n",
+      )
+      .join(""),
 );
 write(
   ".htaccess",

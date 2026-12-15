@@ -78,7 +78,7 @@ for (const [path, html] of manifest) {
     /<script([^>]*)>([\s\S]*?)<\/script>/g,
   )) {
     if (att.includes("application/ld+json")) JSON.parse(body);
-    else assert(att.includes('src="/site.js"') && !body);
+    else assert(/src="\/assets\/site\.[0-9a-f]{16}\.js"/.test(att) && !body);
   }
   for (const [tag] of html.matchAll(
     /<(?:link|script)[^>]*integrity="[^"]+"[^>]*>/g,
