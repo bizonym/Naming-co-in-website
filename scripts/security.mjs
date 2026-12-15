@@ -1,5 +1,11 @@
-export const contentPolicy =
-  "default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'";
+import { readFileSync } from "node:fs";
+// The enquiry form talks to the central CRM and Cloudflare Turnstile only.
+export const crm = JSON.parse(
+  readFileSync(new URL("../content/crm.json", import.meta.url), "utf8"),
+);
+const leadApi = new URL(crm.endpoint).origin;
+const turnstile = "https://challenges.cloudflare.com";
+export const contentPolicy = `default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; img-src 'self'; script-src 'self' https://static.cloudflareinsights.com ${turnstile}; style-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com ${leadApi}; frame-src ${turnstile}; frame-ancestors 'none'`;
 export const responseHeaders = {
   "Content-Security-Policy": contentPolicy,
   "X-Content-Type-Options": "nosniff",

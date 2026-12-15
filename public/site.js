@@ -145,56 +145,214 @@
     filter();
   }
   const form = $("#brief");
-  if (form) {
-    all("button[type=submit]", form).forEach(b => b.disabled = false);
-    all("[data-service]").forEach((a) =>
-      a.addEventListener("click", () => {
-        form.elements.service.value = a.dataset.service;
-      }),
-    );
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!form.reportValidity()) return;
-      const field = (key) => String(new FormData(form).get(key) || "").trim();
-      for (const f of ["person", "message"]) {
-        if (!field(f)) {
-          form.elements[f].focus();
-          $("output", form).textContent = "Please enter your name and brief.";
-          return;
-        }
+  if (form) enquiry(form);
+  // Enquiry form → central CRM. Same flow as the Bizonym website:
+  // validate, Cloudflare Turnstile check, one POST, success only on {ok:true}.
+  function enquiry(form) {
+    const cfg = form.dataset,
+      stage = form.parentElement,
+      panel = $(".brief-status", stage),
+      widgetBox = $(".brief-widget", stage.parentElement),
+      button = $("button[type=submit]", form),
+      alertBox = $(".notice", form);
+    const PHONE = /^\+[1-9][0-9]{6,14}$/,
+      EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    // Expected national number lengths by country code; others accept 6–12 digits.
+    const RULES = {
+      91: ["India", 10, 10, /^[6-9]/], 1: ["US and Canada", 10, 10], 44: ["UK", 10, 10],
+      971: ["UAE", 9, 9], 61: ["Australia", 9, 9], 65: ["Singapore", 8, 8],
+      966: ["Saudi Arabia", 9, 9], 974: ["Qatar", 8, 8], 968: ["Oman", 8, 8],
+      965: ["Kuwait", 8, 8], 973: ["Bahrain", 8, 8], 64: ["New Zealand", 8, 10],
+      49: ["Germany", 10, 11], 31: ["Netherlands", 9, 9],
+    };
+    const digits = (v) => String(v || "").replace(/\D/g, "");
+    // Accept "098765 43210" or a pasted "+91 98765 43210".
+    const national = (raw, code) => {
+      let n = digits(raw);
+      if (code && /^\s*(\+|00)/.test(String(raw || "")) && n.replace(/^00/, "").startsWith(code))
+        n = n.replace(/^00/, "").slice(code.length);
+      return n.replace(/^0+/, "");
+    };
+    const phoneError = (code, n) => {
+      const rule = RULES[code];
+      if (!rule)
+        return (n.length < 6 || n.length > 12 || (code + n).length > 15) &&
+          "Enter a valid phone number (6 to 12 digits).";
+      const [country, min, max, start] = rule;
+      if (n.length < min || n.length > max)
+        return `${country} numbers have ${min === max ? min : min + " to " + max} digits.`;
+      if (start && !start.test(n)) return `${country} mobile numbers start with 6, 7, 8 or 9.`;
+      return false;
+    };
+    let ts, widgetId = null, pending = null, submission = null, lock = false, scriptPromise, firstName = "";
+    const loadTurnstile = () => {
+      if (window.turnstile) return Promise.resolve(window.turnstile);
+      if (scriptPromise) return scriptPromise;
+      scriptPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        s.async = s.defer = true;
+        const fail = () => { clearTimeout(timer); s.remove(); reject(Error("Security verification unavailable. Please try again.")); };
+        const timer = setTimeout(fail, 15000);
+        s.onload = () => { clearTimeout(timer); window.turnstile ? resolve(window.turnstile) : fail(); };
+        s.onerror = fail;
+        document.head.append(s);
+      }).catch((e) => { scriptPromise = undefined; throw e; });
+      return scriptPromise;
+    };
+    const settle = (method, v) => {
+      const p = pending;
+      if (!p) return;
+      clearTimeout(p.timer);
+      pending = null;
+      p[method](v);
+    };
+    async function verify() {
+      if (!cfg.sitekey) throw Error("Verification is unavailable. Please try again.");
+      ts = await loadTurnstile();
+      if (widgetId === null)
+        widgetId = ts.render(widgetBox, {
+          sitekey: cfg.sitekey,
+          action: "lead_submit",
+          execution: "execute",
+          appearance: "interaction-only",
+          "response-field": false,
+          retry: "never",
+          "refresh-expired": "never",
+          callback: (token) => settle("resolve", token),
+          "error-callback": () => { settle("reject", Error("Verification failed. Please try again.")); return true; },
+          "expired-callback": () => settle("reject", Error("Verification expired. Please try again.")),
+          "timeout-callback": () => settle("reject", Error("Verification timed out. Please try again.")),
+        });
+      else ts.reset(widgetId);
+      return new Promise((resolve, reject) => {
+        pending = {
+          resolve, reject,
+          timer: setTimeout(() => settle("reject", Error("Verification timed out. Please try again.")), 120000),
+        };
+        try { ts.execute(widgetId); } catch { settle("reject", Error("Verification unavailable. Please try again.")); }
+      });
+    }
+    async function post(fields, token) {
+      let response, data;
+      try {
+        response = await fetch(cfg.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "omit",
+          redirect: "error",
+          cache: "no-store",
+          body: JSON.stringify({
+            website: cfg.website, form: cfg.form, version: Number(cfg.version),
+            submissionId: submission.id, sourcePath: location.pathname, token, fields,
+          }),
+          signal: AbortSignal.timeout(20000),
+        });
+      } catch {
+        throw Error("Could not confirm submission. Please retry with the same details.");
       }
-      const chat = e.submitter?.value === "chat";
-      const message = [
-        "Hello Naming.co.in,",
-        "I’d like to discuss " + field("service").toLowerCase() + ".",
-        "",
-        field("message"),
-        "",
-        field("person"),
-        field("email"),
-        field("phone"),
-      ].join("\n");
-      const dest = chat
-        ? form.dataset.chat + "?text="
-        : "mailto:" +
-          form.dataset.address +
-          "?subject=" +
-          encodeURIComponent(field("service") + " enquiry") +
-          "&body=";
-      $("output", form).textContent =
-        "Review and send from your " +
-        (chat ? "WhatsApp" : "email") +
-        " app. If it doesn’t open, contact us at " +
-        form.dataset.address +
-        ".";
-      if (chat)
-        window.open(
-          dest + encodeURIComponent(message),
-          "_blank",
-          "noopener,noreferrer",
-        );
-      else location.href = dest + encodeURIComponent(message);
+      try { data = await response.json(); } catch {}
+      if (response.status !== 200 || data?.ok !== true)
+        throw Error({
+          400: "Check the form information and try again.",
+          403: "Security verification failed. Please try again.",
+          409: "This submission changed unexpectedly. Please review your details.",
+          429: "Too many attempts. Please try again in a minute.",
+        }[response.status] || "Could not confirm submission. Please retry; your information has been kept.");
+    }
+    const TEXT = {
+      verifying: ["Verifying secure access", "A quick security check keeps our inbox free of spam. This only takes a moment."],
+      submitting: ["Sending your enquiry", "Delivering your brief securely to the Naming.co.in team…"],
+      success: [null, "Your enquiry is with the Naming.co.in team. We’ll review your brief and get in touch shortly by email or phone to talk scope, timeline and fee."],
+    };
+    const ORDER = ["verifying", "submitting", "success"];
+    function show(phase, message = "") {
+      const covered = ORDER.includes(phase);
+      stage.classList.toggle("covered", covered);
+      form.inert = covered;
+      covered ? form.setAttribute("aria-hidden", "true") : form.removeAttribute("aria-hidden");
+      button.disabled = phase === "verifying" || phase === "submitting";
+      alertBox.textContent = phase === "error" ? message : "";
+      panel.hidden = !covered;
+      if (!covered) return;
+      const done = phase === "success", at = ORDER.indexOf(phase);
+      panel.className = "brief-status " + phase;
+      $(".loader", panel).style.display = done ? "none" : "";
+      $(".success-mark", panel).style.display = done ? "" : "none";
+      $(".shield", panel).style.display = phase === "verifying" ? "" : "none";
+      $(".plane", panel).style.display = phase === "submitting" ? "" : "none";
+      $("h3", panel).textContent = done ? "Thank you" + (firstName ? ", " + firstName : "") + "!" : TEXT[phase][0];
+      $("p", panel).textContent = TEXT[phase][1];
+      $(".again", panel).hidden = !done;
+      all("[data-step]", panel).forEach((li, i) =>
+        (li.className = i < at || done ? "done" : i === at ? "active" : ""));
+      if (done) $("h3", panel).focus();
+    }
+    const els = form.elements;
+    for (const name of ["phoneCountry", "phoneNumber"])
+      els[name].addEventListener("input", (e) => {
+        const input = e.currentTarget,
+          clean = name === "phoneNumber" ? input.value.replace(/[^\d+ ]/g, "") : digits(input.value);
+        if (clean !== input.value) input.value = clean;
+      });
+    form.addEventListener("input", (e) => e.target.setCustomValidity?.(""));
+    all("[data-service]").forEach((a) =>
+      a.addEventListener("click", () => { els.service.value = a.dataset.service; }));
+    $(".again", panel).addEventListener("click", () => {
+      if (lock) return;
+      show("ready");
+      requestAnimationFrame(() => els.name.focus());
     });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (lock) return;
+      const raw = Object.fromEntries(new FormData(form));
+      const code = digits(raw.phoneCountry), number = national(raw.phoneNumber, code);
+      // The CRM receives one international (E.164) number, e.g. +919876543210.
+      const fields = {
+        name: String(raw.name || "").trim(),
+        email: String(raw.email || "").trim(),
+        phone: code && number ? "+" + code + number : "",
+        service: String(raw.service || ""),
+        brief: String(raw.brief || "").trim(),
+      };
+      const errors = {
+        name: !fields.name && "Please enter your name.",
+        email: !fields.email ? "Please enter your email address." : !EMAIL.test(fields.email) && "Enter a valid email address.",
+        phoneCountry: !code ? "Enter your country code, for example 91 for India." : !/^[1-9][0-9]{0,3}$/.test(code) && "Enter a valid country code, for example 91.",
+        phoneNumber: !number ? "Please enter your phone number." : phoneError(code, number) || (!PHONE.test(fields.phone) && "Enter a valid phone number."),
+        brief: !fields.brief && "Please tell us about your project.",
+      };
+      for (const [key, error] of Object.entries(errors)) els[key].setCustomValidity(error || "");
+      if (!form.reportValidity()) return;
+      lock = true;
+      try {
+        const fingerprint = JSON.stringify(Object.entries(fields));
+        if (
+          submission?.uncertain && submission.fingerprint !== fingerprint &&
+          !window.confirm("The previous enquiry may already have been received. Submit these changed details as a new enquiry?")
+        ) return;
+        if (submission?.fingerprint !== fingerprint)
+          submission = { fingerprint, id: crypto.randomUUID() };
+        firstName = fields.name.split(/\s+/)[0];
+        stage.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "nearest" });
+        show("verifying");
+        const token = await verify();
+        if (typeof token !== "string" || !token.trim()) throw Error("Verification failed. Please try again.");
+        show("submitting");
+        submission.uncertain = true;
+        await post(fields, token);
+        submission = null;
+        form.reset();
+        show("success");
+      } catch (e) {
+        show("error", e instanceof Error ? e.message : "Please try again.");
+      } finally {
+        lock = false;
+        if (ts && widgetId !== null) try { ts.reset(widgetId); } catch {}
+      }
+    });
+    button.disabled = false;
   }
   if (!reduced.matches && "IntersectionObserver" in window) {
     const observer = new IntersectionObserver(

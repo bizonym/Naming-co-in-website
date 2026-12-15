@@ -818,8 +818,227 @@ form .note {
 form output:empty {
   display: none;
 }
-form .line {
+form .line,
+.brief-status .line {
   border-color: #ffffff6b;
+}
+/* Phone: fixed "+" country code beside the number (as on Bizonym) */
+.phone-group {
+  font-weight: 550;
+  font-size: 0.97rem;
+  min-width: 0;
+}
+.phone-inputs {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+}
+.phone-code {
+  position: relative;
+  display: block;
+}
+.phone-code:before {
+  content: "+";
+  position: absolute;
+  left: 15px;
+  top: calc(50% + 3.5px);
+  transform: translateY(-50%);
+  font-weight: 430;
+  pointer-events: none;
+}
+form .phone-code input {
+  padding-left: 29px;
+}
+form .notice {
+  margin: 0;
+  color: #ff9a6b;
+  font-weight: 560;
+}
+form .notice:empty {
+  display: none;
+}
+/* Enquiry status: verifying → sending → received */
+.brief-wrap {
+  min-width: 0;
+}
+.brief-stage {
+  position: relative;
+}
+.brief-stage > form {
+  transition: opacity 0.35s, filter 0.35s, transform 0.35s;
+}
+.brief-stage.covered > form {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.985);
+  pointer-events: none;
+}
+.brief-widget {
+  display: flex;
+  justify-content: center;
+}
+.brief-widget:not(:empty) {
+  margin-top: 18px;
+}
+.brief-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  background: #222221;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  animation: status-in 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.brief-status h3 {
+  font-size: clamp(1.6rem, 2.3vw, 2.15rem);
+  line-height: 1.15;
+  margin: 1.4rem 0 0;
+  outline: none;
+}
+.brief-status p {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 40ch;
+  margin: 0.75rem auto 0;
+}
+.brief-status .btn {
+  margin-top: 1.6rem;
+}
+.status-icon {
+  width: 96px;
+  height: 96px;
+  overflow: visible;
+}
+.status-icon .glyph {
+  stroke: white;
+  animation: glyph-in 0.4s ease-out;
+}
+.status-icon .spin {
+  transform-origin: 48px 48px;
+  animation: status-spin 1.1s linear infinite;
+}
+.status-icon .fly {
+  animation: glyph-in 0.4s ease-out, fly 1.4s ease-in-out 0.4s infinite;
+}
+.success-mark .burst {
+  transform-origin: 48px 48px;
+  opacity: 0;
+  animation: burst 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.3) 0.35s forwards;
+}
+.success-mark .ring {
+  transform: rotate(-90deg);
+  transform-origin: 48px 48px;
+  stroke-dasharray: 277;
+  stroke-dashoffset: 277;
+  animation: draw 0.55s ease-out forwards;
+}
+.success-mark .tick {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: draw 0.4s ease-out 0.75s forwards;
+}
+.status-steps {
+  display: flex;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+  margin: 1.8rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #8f8e8a;
+}
+.status-steps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.status-steps span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff2e;
+}
+.status-steps .active,
+.status-steps .done {
+  color: white;
+}
+.status-steps .active span {
+  background: var(--orange);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.status-steps .done span {
+  background: #ff8228;
+}
+.brief-status.success .status-steps {
+  display: none;
+}
+@keyframes status-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes glyph-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes fly {
+  50% {
+    transform: translate(2px, -3px);
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes burst {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes pulse {
+  50% {
+    transform: scale(1.45);
+  }
+}
+@media (max-width: 760px) {
+  .brief-status {
+    padding: 1.5rem 1.1rem;
+    border-radius: 18px;
+  }
+  .status-icon {
+    width: 80px;
+    height: 80px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .success-mark .burst,
+  .success-mark .ring,
+  .success-mark .tick {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
 }
 .footer-top {
   padding: 46px 0;

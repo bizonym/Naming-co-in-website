@@ -1,0 +1,36 @@
+{
+  "website": "naming",
+  "name": "Naming.co.in",
+  "domain": "naming.co.in",
+  "allowedHosts": ["naming.co.in", "www.naming.co.in"],
+  "form": "contact",
+  "version": 1,
+  "endpoint": "https://central-crm-lead-api.bizonym7.workers.dev/v1/leads",
+  "turnstileSiteKey": "0x4AAAAAAGvMa7KXC_r1aHTA",
+  "fields": {
+    "name": { "label": "Your name", "required": true, "maxLength": 70, "order": 1, "type": "text", "sourceName": "name" },
+    "email": { "label": "Email", "required": true, "maxLength": 110, "order": 2, "type": "email", "sourceName": "email" },
+    "phone": { "label": "Phone number", "required": true, "maxLength": 25, "order": 3, "type": "tel", "sourceName": "phone" },
+    "service": {
+      "label": "What are you naming?",
+      "required": false,
+      "maxLength": 32,
+      "order": 4,
+      "type": "select",
+      "sourceName": "service",
+      "options": {
+        "company": "Company Naming",
+        "brand": "Brand Naming",
+        "product": "Product Naming",
+        "hotel": "Hotel Naming",
+        "youtube-channel": "YouTube Channel Naming",
+        "app": "App Naming",
+        "e-commerce-store": "E-Commerce Store Naming",
+        "other": "Other"
+      }
+    },
+    "brief": { "label": "Project brief", "required": true, "maxLength": 750, "order": 5, "type": "textarea", "sourceName": "brief" }
+  },
+  "displayLabel": "Naming inquiry",
+  "serviceField": "service"
+}

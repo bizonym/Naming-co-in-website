@@ -3,7 +3,12 @@ export const site = {
   email: "hello@naming.co.in",
   phone: "+91 93544 50053",
   dial: "+919354450053",
-  whatsapp: "https://wa.me/919354450053",
+  // Same pre-filled WhatsApp greeting as the Bizonym website.
+  whatsapp:
+    "https://wa.me/919354450053?text=" +
+    encodeURIComponent(
+      "Hi, I would like to know more about your brand/business naming service.",
+    ),
   location: "Delhi NCR, India",
 };
 export const nav = [

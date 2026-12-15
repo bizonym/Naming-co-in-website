@@ -12,11 +12,25 @@ import {
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { join, sep } from "node:path";
-import { responseHeaders, contentPolicy } from "./security.mjs";
+import { responseHeaders, contentPolicy, crm } from "./security.mjs";
 const out = "out",
   read = (p) => readFileSync(p, "utf8");
 if (!existsSync("out/index.html"))
   throw Error("Build the Next.js export first.");
+// Never ship a form that cannot reach the CRM, or a Turnstile secret by mistake.
+const endpoint = URL.parse(crm.endpoint);
+if (
+  !endpoint ||
+  endpoint.protocol !== "https:" ||
+  endpoint.username ||
+  endpoint.password ||
+  endpoint.search ||
+  endpoint.hash ||
+  !endpoint.pathname.endsWith("/v1/leads")
+)
+  throw Error("content/crm.json: endpoint must be the HTTPS lead API ending /v1/leads.");
+if (!/^(0x4[A-Za-z0-9_-]{21}|[123]x00000000000000000000A[A-Z]?)$/.test(crm.turnstileSiteKey))
+  throw Error("content/crm.json: turnstileSiteKey does not look like a Turnstile site key.");
 const origin = new URL(
   read("out/index.html").match(/<link rel="canonical" href="([^"]+)"/)[1],
 ).origin;

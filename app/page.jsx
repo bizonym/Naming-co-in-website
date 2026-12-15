@@ -13,6 +13,11 @@ import guides from "../content/guides.json";
 import services from "../content/services.json";
 import reviews from "../content/reviews.json";
 import faqs from "../content/faqs.json";
+import crm from "../content/crm.json";
+
+const serviceOptions = Object.entries(crm.fields.service.options);
+const serviceKey = (title) =>
+  serviceOptions.find(([, label]) => label === title)?.[0] ?? "";
 
 export const metadata = metadataFor(
   "Business, Brand & Product Naming Agency in India | Naming.co.in",
@@ -178,7 +183,7 @@ function Services() {
                   <a
                     className="text-link"
                     href="#contact"
-                    data-service={s.title}
+                    data-service={serviceKey(s.title)}
                   >
                     Enquire about {s.title.toLowerCase()}
                   </a>
@@ -312,65 +317,141 @@ function Contact() {
             </a>
           </address>
         </div>
-        <form method="post" id="brief" data-address={site.email} data-chat={site.whatsapp}>
-          <label>
-            Your name
-            <input name="person" autoComplete="name" required maxLength={70} />
-          </label>
-          <label>
-            Email
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={110}
-            />
-          </label>
-          <label>
-            Phone (optional)
-            <input name="phone" type="tel" autoComplete="tel" maxLength={25} />
-          </label>
-          <label>
-            What are you naming?
-            <select name="service">
-              {services.map((s) => (
-                <option key={s.title}>{s.title}</option>
-              ))}
-              <option>Other</option>
-            </select>
-          </label>
-          <label className="wide">
-            Project brief
-            <textarea
-              required
-              name="message"
-              rows="4"
-              placeholder="What do you offer, who is it for and where will you launch?"
-              maxLength={750}
-            />
-          </label>
-          <p className="wide note">
-            Choose an app to review and send your brief. This site doesn’t store
-            your details. Please avoid confidential or sensitive information.
-          </p>
-          <div className="wide actions">
-            <button disabled type="submit" value="mail" className="btn accent">
-              <Icon id="email" size={19} />
-              Draft email
-            </button>
-            <button disabled className="btn line" type="submit" value="chat">
-              <Icon id="wa" size={20} />
-              WhatsApp
-            </button>
+        <div className="brief-wrap">
+          <div className="brief-stage">
+            <form
+              method="post"
+              id="brief"
+              data-endpoint={crm.endpoint}
+              data-sitekey={crm.turnstileSiteKey}
+              data-website={crm.website}
+              data-form={crm.form}
+              data-version={crm.version}
+            >
+              <label>
+                Your name
+                <input name="name" autoComplete="name" required maxLength={crm.fields.name.maxLength} />
+              </label>
+              <label>
+                Email
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={crm.fields.email.maxLength}
+                />
+              </label>
+              <div className="phone-group" role="group" aria-labelledby="phone-label">
+                <span id="phone-label">Phone number</span>
+                <div className="phone-inputs">
+                  <span className="phone-code">
+                    <input
+                      name="phoneCountry"
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      autoComplete="tel-country-code"
+                      maxLength={4}
+                      defaultValue="91"
+                      aria-label="Country code"
+                    />
+                  </span>
+                  <input
+                    name="phoneNumber"
+                    type="tel"
+                    inputMode="numeric"
+                    required
+                    autoComplete="tel-national"
+                    maxLength={20}
+                    placeholder="Mobile number"
+                    aria-label="Phone number without country code"
+                  />
+                </div>
+              </div>
+              <label>
+                What are you naming?
+                <select name="service" defaultValue="">
+                  <option value="">Select a service</option>
+                  {serviceOptions.map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="wide">
+                Project brief
+                <textarea
+                  required
+                  name="brief"
+                  rows="4"
+                  placeholder="What do you offer, who is it for and where will you launch?"
+                  maxLength={crm.fields.brief.maxLength}
+                />
+              </label>
+              <p className="wide note">
+                Your enquiry is sent to Naming.co.in and stored so we can
+                respond. Please leave out confidential information.{" "}
+                <a href="#privacy">Enquiry privacy</a>
+              </p>
+              <div className="wide actions">
+                <button disabled type="submit" className="btn accent">
+                  <Icon id="email" size={19} />
+                  Submit enquiry
+                </button>
+              </div>
+              <noscript>
+                <p className="wide">
+                  Enable JavaScript to submit an enquiry, or use the direct
+                  contact links.
+                </p>
+              </noscript>
+              <p className="wide notice" role="alert"></p>
+            </form>
+            <div className="brief-status" role="status" aria-live="polite" hidden>
+              <svg className="status-icon loader" viewBox="0 0 96 96" aria-hidden="true">
+                <defs>
+                  <linearGradient id="brief-loader" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#ff8200" />
+                    <stop offset="1" stopColor="#ee3500" />
+                  </linearGradient>
+                </defs>
+                <circle cx="48" cy="48" r="42" fill="none" stroke="#ffffff1f" strokeWidth="5" />
+                <circle className="spin" cx="48" cy="48" r="42" fill="none" stroke="url(#brief-loader)" strokeWidth="5" strokeLinecap="round" pathLength="100" strokeDasharray="28 72" />
+                <path className="glyph shield" d="M48 27 64 33v12c0 11-7 19-16 23-9-4-16-12-16-23V33l16-6Zm-7 21 5 5 10-10" fill="none" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+                <path className="glyph fly plane" d="M30 47 66 31 58 66 46 54 66 31M46 54l-3 11 9-7" fill="none" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <svg className="status-icon success-mark" viewBox="0 0 96 96" aria-hidden="true">
+                <defs>
+                  <linearGradient id="brief-success" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#ff8200" />
+                    <stop offset="1" stopColor="#ee3500" />
+                  </linearGradient>
+                </defs>
+                <circle className="burst" cx="48" cy="48" r="44" fill="url(#brief-success)" />
+                <circle className="ring" cx="48" cy="48" r="44" fill="none" stroke="url(#brief-success)" strokeWidth="4" />
+                <path className="tick" d="M29 49.5 42 62 67 35" fill="none" stroke="white" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <h3 tabIndex={-1}></h3>
+              <p></p>
+              <button type="button" className="btn line again">
+                Send another enquiry
+              </button>
+              <ol className="status-steps" aria-hidden="true">
+                <li data-step="verifying"><span></span>Security check</li>
+                <li data-step="submitting"><span></span>Sending enquiry</li>
+                <li data-step="success"><span></span>Received</li>
+              </ol>
+            </div>
           </div>
-          <noscript><p className="wide">Enable JavaScript to prepare a draft, or use the direct contact links.</p></noscript>
-          <output role="status" className="wide"></output>
-        </form>
+          {/* Cloudflare Turnstile mounts here; it only takes space if a visitor must interact. */}
+          <div className="brief-widget"></div>
+        </div>
       </div>
       <section id="privacy" className="wrap" aria-label="Enquiry privacy notice">
         <h2>Enquiry privacy</h2>
-        <p>The website prepares an email or WhatsApp draft on your device; it does not save your enquiry in a website database. If you choose WhatsApp, your draft is included in the link to that service. Once you send a message, it is handled by the selected service and the agency. Please do not include sensitive information. Contact us at <a href={"mailto:" + site.email}>{site.email}</a> for questions about your information, corrections or deletion.</p>
+        <p>When you submit the enquiry form, Cloudflare Turnstile checks that the submission is genuine. Your name, email, phone number and project brief are then sent to and stored in our enquiry system so we can reply and discuss your project. We do not sell your information. The email and WhatsApp links on this page open those services directly, and their own privacy practices apply. Please do not include sensitive information. Contact us at <a href={"mailto:" + site.email}>{site.email}</a> for questions about your information, corrections or deletion.</p>
       </section>
     </section>
   );
