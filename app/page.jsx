@@ -21,7 +21,7 @@ const serviceKey = (title) =>
 
 export const metadata = metadataFor(
   "Business, Brand & Product Naming Agency in India | Naming.co.in",
-  "Explore 25 projects from an Indian agency that has named 5,000+ brands since 2013. Naming with trademark, company and domain checks starts at ₹1 lakh.",
+  "Explore 25 projects from an Indian agency that has named 5,000+ brands since 2013. Naming with trademark, company and domain checks starts at ₹29,999.",
 );
 const stats = [
   ["5,000", "+", "Brands named"],
@@ -205,7 +205,7 @@ function Pricing() {
           <h2>
             Expert naming
             <br />
-            from <em>₹1 lakh.</em>
+            from <em>₹29,999.</em>
           </h2>
           <ul className="ticks">
             {deliverables.map((text) => (
