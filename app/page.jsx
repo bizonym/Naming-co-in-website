@@ -395,6 +395,14 @@ function Contact() {
                 respond. Please leave out confidential information.{" "}
                 <a href="#privacy">Enquiry privacy</a>
               </p>
+              <label className="wide consent-check">
+                <input type="checkbox" name="pricingAck" required />
+                <span>
+                  I have reviewed the pricing details and understand that
+                  Naming.co.in’s brand, business and product naming
+                  consultation fees start at ₹1,00,000/- (₹1 Lakh).
+                </span>
+              </label>
               <div className="wide actions">
                 <button disabled type="submit" className="btn accent">
                   <Icon id="email" size={19} />

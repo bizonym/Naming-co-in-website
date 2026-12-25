@@ -340,12 +340,18 @@
       success: [null, "Your enquiry is with the Naming.co.in team. We’ll review your brief and get in touch shortly by email or phone to talk scope, timeline and fee."],
     };
     const ORDER = ["verifying", "submitting", "success"];
+    // Submit stays disabled until the pricing acknowledgement is ticked.
+    let busy = false;
+    const ack = form.elements.pricingAck;
+    function sync() { button.disabled = busy || !ack.checked; }
+    ack.addEventListener("change", sync);
     function show(phase, message = "") {
       const covered = ORDER.includes(phase);
       stage.classList.toggle("covered", covered);
       form.inert = covered;
       covered ? form.setAttribute("aria-hidden", "true") : form.removeAttribute("aria-hidden");
-      button.disabled = phase === "verifying" || phase === "submitting";
+      busy = phase === "verifying" || phase === "submitting";
+      sync();
       alertBox.textContent = phase === "error" ? message : "";
       panel.hidden = !covered;
       if (!covered) return;
@@ -428,7 +434,7 @@
         if (ts && widgetId !== null) try { ts.reset(widgetId); } catch {}
       }
     });
-    button.disabled = false;
+    sync();
   }
   if (!reduced.matches && "IntersectionObserver" in window) {
     const observer = new IntersectionObserver(

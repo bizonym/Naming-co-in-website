@@ -815,6 +815,36 @@ form .actions,
 form .note {
   margin: 0;
 }
+form .consent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #ffffff0b;
+  cursor: pointer;
+  font-weight: 500;
+  line-height: 1.45;
+}
+form .consent-check input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  padding: 0;
+  flex: none;
+  accent-color: #ff8200;
+  cursor: pointer;
+}
+form .consent-check:has(input:checked) {
+  border-color: #ff8200;
+}
+form .btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
 form output:empty {
   display: none;
 }

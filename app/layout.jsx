@@ -29,7 +29,7 @@ export default function RootLayout({ children }) {
         <Header />
         {children}
         <Footer />
-        <WhatsAppButton />
+        {/* Floating WhatsApp button detached (not deleted). Re-enable by restoring: <WhatsAppButton /> */}
         {/* Shown by site.js until the visitor chooses; Google Analytics loads only after "Allow". */}
         <div
           id="consent"
