@@ -455,7 +455,7 @@ function Contact() {
       </div>
       <section id="privacy" className="wrap" aria-label="Enquiry privacy notice">
         <h2>Enquiry privacy</h2>
-        <p>When you submit the enquiry form, Cloudflare Turnstile checks that the submission is genuine. Your name, email, phone number and project brief are then sent to and stored in our enquiry system so we can reply and discuss your project. We do not sell your information. The email and WhatsApp links on this page open those services directly, and their own privacy practices apply. Please do not include sensitive information. Contact us at <a href={"mailto:" + site.email}>{site.email}</a> for questions about your information, corrections or deletion.</p>
+        <p>When you submit the enquiry form, Cloudflare Turnstile checks that the submission is genuine. Your name, email, phone number and project brief are then sent to and stored in our enquiry system so we can reply and discuss your project. We do not sell your information. The email and phone links on this page open those apps directly, and their own privacy practices apply. Please do not include sensitive information. Contact us at <a href={"mailto:" + site.email}>{site.email}</a> for questions about your information, corrections or deletion.</p>
         <p>With your permission, we use Google Analytics to understand how visitors use this site, such as which pages are viewed and whether an enquiry was sent. It never receives your name, email, phone number or enquiry. Google signals and advertising features are off. You can change your choice at any time with “Cookie settings” at the bottom of every page.</p>
       </section>
     </section>
