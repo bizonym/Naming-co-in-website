@@ -141,11 +141,7 @@ export async function checkInquiry(page, base) {
   for (const pii of ["QA Visitor", "qa@example.invalid", "2012345678", "9876543210", "Synthetic", "synthetic"])
     assert(!sentToGA.includes(pii), "Personal data reached the analytics queue: " + pii);
   assert(sentToGA.includes('"generate_lead",{"form_id":"contact","lead_source":"website_form","service":"brand"}'));
-  assert(
-    (await page.locator('.contact address a[href*="wa.me"]').getAttribute("href")).endsWith(
-      "?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20brand%2Fbusiness%20naming%20service.",
-    ),
-  );
+  assert.equal(await page.locator('.contact address a[href*="wa.me"]').count(), 0);
   await page.unroute(endpoint);
   await page.unroute(script);
   await page.unroute(challenge + "/test-widget");

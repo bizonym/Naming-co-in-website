@@ -311,10 +311,6 @@ function Contact() {
               <Icon id="phone" />
               {site.phone}
             </a>
-            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer">
-              <Icon id="wa" />
-              Chat on WhatsApp
-            </a>
           </address>
         </div>
         <div className="brief-wrap">
